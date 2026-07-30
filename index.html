@@ -1,0 +1,1951 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catedral Metropolitana de San Salvador - Museo Virtual y Minijuego</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Font Awesome CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Google Fonts CDN -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Configuración personalizada de Tailwind -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gold: {
+              300: '#f3e5ab',
+              400: '#e6ca65',
+              500: '#d4af37',
+              600: '#aa8c2c',
+              700: '#806921',
+            },
+            cathedral: {
+              night: '#0a0f1d',
+              dark: '#121829',
+              card: 'rgba(18, 24, 41, 0.85)',
+              goldGlow: 'rgba(212, 175, 55, 0.25)'
+            }
+          },
+          fontFamily: {
+            cinzel: ['Cinzel', 'serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style>
+    /* Estilos globales y efectos visuales */
+    body {
+      background-color: #0a0f1d;
+      color: #f3f4f6;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    h1, h2, h3, .font-cinzel {
+      font-family: 'Cinzel', serif;
+    }
+
+    .gold-border {
+      border: 1px solid rgba(212, 175, 55, 0.3);
+    }
+
+    .gold-border-glow {
+      border: 1px solid rgba(212, 175, 55, 0.6);
+      box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+    }
+
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #fff3b0 0%, #d4af37 50%, #aa8c2c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gold-button {
+      background: linear-gradient(135deg, #d4af37 0%, #aa8c2c 100%);
+      color: #0a0f1d;
+      font-weight: 700;
+      transition: all 0.3s ease;
+    }
+
+    .gold-button:hover {
+      background: linear-gradient(135deg, #e6ca65 0%, #d4af37 100%);
+      box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .gold-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    /* Animaciones suaves */
+    .fade-in {
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Contenedor con marcador de imagen fallida */
+    .img-fallback-container {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      text-align: center;
+      padding: 1rem;
+    }
+
+    /* Hotspots interactivos (Puntos de Interés) */
+    .museum-hotspot {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      background: rgba(212, 175, 55, 0.9);
+      color: #0a0f1d;
+      border: 2px solid #ffffff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.8);
+      transition: transform 0.2s ease, background-color 0.2s ease;
+      z-index: 30;
+      min-width: 34px;
+      min-height: 34px;
+    }
+
+    .museum-hotspot::after {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 2px solid rgba(212, 175, 55, 0.8);
+      animation: hotspotPulse 1.8s infinite;
+    }
+
+    .museum-hotspot:hover, .museum-hotspot:focus {
+      transform: translate(-50%, -50%) scale(1.15);
+      background: #ffffff;
+      color: #aa8c2c;
+    }
+
+    @keyframes hotspotPulse {
+      0% { transform: scale(1); opacity: 0.9; }
+      100% { transform: scale(1.8); opacity: 0; }
+    }
+
+    /* Marcador de elemento encontrado en el minijuego */
+    .found-marker {
+      position: absolute;
+      width: 32px;
+      height: 32px;
+      background: rgba(212, 175, 55, 0.9);
+      color: #0a0f1d;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 12px #d4af37;
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 30;
+    }
+
+    @keyframes popIn {
+      0% { transform: translate(-50%, -50%) scale(0); }
+      100% { transform: translate(-50%, -50%) scale(1); }
+    }
+
+    /* Piezas de Rompecabezas */
+    .puzzle-piece {
+      background-size: 200% 200%;
+      cursor: pointer;
+      border: 2px solid rgba(212, 175, 55, 0.4);
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .puzzle-piece.selected {
+      border-color: #f3e5ab;
+      transform: scale(0.95);
+      box-shadow: 0 0 12px #d4af37;
+    }
+
+    .interactive-zone {
+      position: absolute;
+      cursor: pointer;
+      border-radius: 50%;
+      transition: all 0.2s ease;
+      z-index: 20;
+    }
+
+    /* Respetar reducción de movimiento */
+    @media (prefers-reduced-motion: reduce) {
+      .fade-in, .found-marker, .museum-hotspot::after {
+        animation: none;
+      }
+      .gold-button, .museum-hotspot {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-gold-500 selection:text-cathedral-night">
+
+  <!-- CAPA DE PANTALLAS PRINCIPALES -->
+  <main id="app-container" class="flex-grow w-full max-w-5xl mx-auto p-4 md:p-6 relative">
+
+    <!-- ========================================== -->
+    <!-- 1. PANTALLA DE BIENVENIDA                   -->
+    <!-- ========================================== -->
+    <section id="welcome-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-cathedral-night">
+      <!-- Fondo de imagen real con capa oscura -->
+      <div class="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat" style="background-image: url('assets/images/museo/bienvenida/portada.jpg');">
+        <div class="absolute inset-0 bg-gradient-to-t from-cathedral-night via-cathedral-night/80 to-cathedral-night/60"></div>
+      </div>
+
+      <div class="relative z-10 max-w-2xl text-center p-6 md:p-10 rounded-2xl bg-cathedral-card backdrop-blur-md gold-border-glow fade-in">
+        <div class="mb-4 inline-block text-gold-500 text-4xl">
+          <i class="fa-solid fa-church"></i>
+        </div>
+        <h1 class="text-3xl md:text-5xl font-bold mb-2 gold-gradient-text">Catedral Metropolitana</h1>
+        <p class="text-xl md:text-2xl text-gold-300 font-cinzel mb-4">San Salvador, El Salvador</p>
+        
+        <p class="text-gray-300 text-sm md:text-base leading-relaxed mb-8 max-w-lg mx-auto">
+          Bienvenido a una experiencia digital dedicada a la Catedral Metropolitana de San Salvador. Descubre su historia, observa sus elementos más importantes o participa en una aventura interactiva.
+        </p>
+
+        <button onclick="goToExperienceMenu()" class="gold-button w-full sm:w-auto px-8 py-4 rounded-xl text-lg flex items-center justify-center gap-3 mx-auto min-h-[44px]">
+          <span>Comenzar experiencia</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 2. PANTALLA SELECCIÓN DE EXPERIENCIA        -->
+    <!-- ========================================== -->
+    <section id="experience-menu-screen" class="hidden fade-in py-6">
+      <div class="text-center mb-8">
+        <h2 class="text-2xl md:text-4xl font-bold gold-gradient-text mb-2">¿Cómo deseas descubrir la Catedral?</h2>
+        <p class="text-gray-400 text-sm md:text-base">Selecciona la opción de tu preferencia para iniciar el recorrido</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+        
+        <!-- Tarjeta 1: Minijuego Interactivo -->
+        <div class="bg-cathedral-card backdrop-blur-md gold-border rounded-2xl p-6 md:p-8 flex flex-col justify-between hover:border-gold-500 transition-all duration-300 shadow-lg">
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 text-2xl mb-6">
+              <i class="fa-solid fa-gamepad"></i>
+            </div>
+            <h3 class="text-xl md:text-2xl font-bold text-white mb-3">Minijuego interactivo</h3>
+            <p class="text-gray-300 text-sm md:text-base mb-4 leading-relaxed">
+              Supera retos visuales y conviértete en un pequeño guardián de la Catedral.
+            </p>
+            <span class="inline-block px-3 py-1 bg-blue-900/40 text-blue-300 text-xs rounded-full border border-blue-500/30 mb-6">
+              <i class="fa-solid fa-child me-1"></i> Experiencia rápida, divertida y recomendada para niños.
+            </span>
+          </div>
+          <button onclick="startMinigameIntro()" class="gold-button w-full py-3 px-6 rounded-xl text-base flex items-center justify-center gap-2 min-h-[44px]">
+            <span>Comenzar minijuego</span>
+            <i class="fa-solid fa-play"></i>
+          </button>
+        </div>
+
+        <!-- Tarjeta 2: Mini Museo Virtual -->
+        <div class="bg-cathedral-card backdrop-blur-md gold-border rounded-2xl p-6 md:p-8 flex flex-col justify-between hover:border-gold-500 transition-all duration-300 shadow-lg">
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 text-2xl mb-6">
+              <i class="fa-solid fa-monument"></i>
+            </div>
+            <h3 class="text-xl md:text-2xl font-bold text-white mb-3">Mini Museo Virtual</h3>
+            <p class="text-gray-300 text-sm md:text-base mb-4 leading-relaxed">
+              Recorre sus salas e interactúa con fotografías ampliadas, datos detallados y puntos informativos.
+            </p>
+            <span class="inline-block px-3 py-1 bg-amber-900/40 text-amber-300 text-xs rounded-full border border-amber-500/30 mb-6">
+              <i class="fa-solid fa-user-graduate me-1"></i> Experiencia cultural recomendada para jóvenes y adultos.
+            </span>
+          </div>
+          <button onclick="startMuseum()" class="gold-button w-full py-3 px-6 rounded-xl text-base flex items-center justify-center gap-2 min-h-[44px]">
+            <span>Entrar al museo</span>
+            <i class="fa-solid fa-door-open"></i>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Botón Volver a la Bienvenida -->
+      <div class="text-center mt-10">
+        <button onclick="goToWelcome()" class="px-5 py-2.5 rounded-lg border border-gray-700 text-gray-400 hover:text-white hover:border-gold-500/50 text-sm transition-all inline-flex items-center gap-2 min-h-[44px]">
+          <i class="fa-solid fa-house"></i>
+          <span>Volver al inicio</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 3. MINI MUSEO VIRTUAL                      -->
+    <!-- ========================================== -->
+    <section id="museum-screen" class="hidden fade-in py-4">
+      <!-- Encabezado de la Sala del Museo -->
+      <div class="bg-cathedral-card gold-border rounded-xl p-4 mb-6 backdrop-blur-md">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-gold-400">Mini Museo Virtual</span>
+            <h2 id="museum-room-title" class="text-xl md:text-2xl font-bold text-white">Cargando sala...</h2>
+            <p id="museum-room-subtitle" class="text-xs md:text-sm text-gold-300 font-cinzel">Subtítulo</p>
+          </div>
+          <span id="museum-room-counter" class="text-xs font-cinzel px-3 py-1 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-300">
+            Sala 1 de 4
+          </span>
+        </div>
+        <!-- Barra de Progreso -->
+        <div class="w-full bg-gray-800 rounded-full h-2 overflow-hidden">
+          <div id="museum-progress-bar" class="bg-gold-500 h-2 transition-all duration-300" style="width: 25%"></div>
+        </div>
+      </div>
+
+      <!-- Contenido Principal de la Sala -->
+      <div class="bg-cathedral-card gold-border rounded-2xl p-6 md:p-8 backdrop-blur-md mb-6 space-y-6">
+        
+        <!-- Introducción de la sala -->
+        <div class="bg-cathedral-dark/60 gold-border p-4 rounded-xl border-l-4 border-l-gold-500">
+          <p id="museum-room-intro" class="text-gray-200 text-sm md:text-base leading-relaxed italic">
+            Texto introductorio de la sala...
+          </p>
+        </div>
+
+        <!-- Disposición en 2 Columnas (Galería + Información) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          
+          <!-- COLUMNA IZQUIERDA: GALERÍA DE FOTOGRAFÍAS (7 cols) -->
+          <div class="lg:col-span-7 space-y-4">
+            
+            <!-- Visor Principal con Fotografía y Hotspots -->
+            <div
+              id="museum-gallery-main-container"
+              class="relative w-full h-72 sm:h-96 rounded-xl overflow-hidden gold-border bg-black/80 flex items-center justify-center group cursor-pointer"
+              onclick="openMuseumLightbox()"
+            >
+              <img
+                id="museum-gallery-main-img"
+                src="assets/images/museo/historia/fachada-actual.jpg"
+                alt="Fotografía principal"
+                class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
+                onerror="handleImageError(this, 'Fotografía de la sala')"
+              >
+
+              <div
+                id="museum-main-hotspots-container"
+                class="absolute inset-0 pointer-events-auto"
+              ></div>
+
+              <div class="absolute bottom-3 left-3 bg-black/75 backdrop-blur-md gold-border px-3 py-1.5 rounded-lg text-xs text-gold-300 flex items-center gap-2 pointer-events-none">
+                <i class="fa-solid fa-magnifying-glass-plus"></i>
+                <span>Toca para ampliar</span>
+              </div>
+
+              <div
+                id="museum-image-counter"
+                class="absolute top-3 right-3 bg-black/75 backdrop-blur-md px-3 py-1 rounded-full text-xs text-gray-300 border border-gray-700 pointer-events-none"
+              >
+                Fotografía 1 de 3
+              </div>
+            </div>
+
+            <!-- Título y Pie de la Fotografía Seleccionada -->
+            <div class="bg-cathedral-dark/80 p-3 rounded-xl border border-gray-800">
+              <h4 id="museum-image-title" class="text-sm font-bold text-gold-400">Título de la Fotografía</h4>
+              <p id="museum-image-caption" class="text-xs text-gray-300 mt-1">Descripción breve del elemento visible.</p>
+            </div>
+
+            <!-- Miniaturas de Navegación -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs text-gray-400">
+                <span>Fotografías disponibles en esta sala:</span>
+                <div class="flex gap-2">
+                  <button onclick="previousMuseumImage()" class="p-1 px-2.5 rounded bg-gray-800 hover:text-gold-400 border border-gray-700 min-h-[44px]" aria-label="Imagen anterior">
+                    <i class="fa-solid fa-chevron-left"></i>
+                  </button>
+                  <button onclick="nextMuseumImage()" class="p-1 px-2.5 rounded bg-gray-800 hover:text-gold-400 border border-gray-700 min-h-[44px]" aria-label="Siguiente imagen">
+                    <i class="fa-solid fa-chevron-right"></i>
+                  </button>
+                </div>
+              </div>
+              <div id="museum-thumbnails-container" class="flex gap-3 overflow-x-auto pb-2 scrollbar-thin">
+                <!-- Se inyectan las miniaturas por JS -->
+              </div>
+            </div>
+
+            <!-- Instrucción discreta de interacción -->
+            <div class="p-3 bg-gold-500/10 border border-gold-500/20 rounded-xl text-xs text-gold-300 flex items-center gap-2">
+              <i class="fa-solid fa-hand-pointer text-base text-gold-400"></i>
+              <span>Toca la fotografía para verla completa. Busca los puntos dorados para descubrir detalles.</span>
+            </div>
+
+          </div>
+
+          <!-- COLUMNA DERECHA: BLOQUES INFORMATIVOS Y DATO DESTACADO (5 cols) -->
+          <div class="lg:col-span-5 space-y-4">
+            
+            <!-- Bloques Informativos -->
+            <div id="museum-sections-container" class="space-y-4">
+              <!-- Se inyecta dinámicamente -->
+            </div>
+
+            <!-- Dato Destacado -->
+            <div class="bg-gradient-to-br from-gold-500/20 to-cathedral-dark border border-gold-500/40 p-4 rounded-xl">
+              <span class="text-xs font-bold text-gold-400 uppercase tracking-wider block mb-1">
+                <i class="fa-solid fa-lightbulb me-1"></i> Dato destacado
+              </span>
+              <p id="museum-highlighted-fact" class="text-xs md:text-sm text-gray-200 leading-relaxed font-medium">
+                Dato relevante de la sala...
+              </p>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Fuentes Consultadas Específicas -->
+        <div class="pt-4 border-t border-gray-800">
+          <p class="text-xs text-gray-400 flex flex-wrap items-center gap-2">
+            <i class="fa-solid fa-book-bookmark text-gold-500"></i>
+            <span>Fuentes consultadas:</span>
+            <span id="museum-sources-container" class="inline-flex flex-wrap gap-3 text-gray-300">
+              <!-- Enlaces inyectados dinámicamente -->
+            </span>
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Navegación Inferior del Museo -->
+      <div class="flex justify-between items-center gap-4">
+        <button id="museum-prev-btn" onclick="prevMuseumRoom()" class="px-5 py-2.5 rounded-xl border border-gray-700 text-gray-300 hover:border-gold-500 disabled:opacity-40 disabled:hover:border-gray-700 text-sm flex items-center gap-2 min-h-[44px]">
+          <i class="fa-solid fa-chevron-left"></i>
+          <span>Sala anterior</span>
+        </button>
+
+        <button onclick="goToExperienceMenu()" class="px-4 py-2 text-xs text-gray-400 hover:text-gold-400 transition-colors min-h-[44px] flex items-center gap-1">
+          <i class="fa-solid fa-border-all"></i> Menú
+        </button>
+
+        <button id="museum-next-btn" onclick="nextMuseumRoom()" class="gold-button px-6 py-2.5 rounded-xl text-sm flex items-center gap-2 min-h-[44px]">
+          <span>Siguiente sala</span>
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 4. MODAL DEL LIGHTBOX / VISOR AMPLIADO     -->
+    <!-- ========================================== -->
+    <div id="museum-lightbox" class="fixed inset-0 z-50 hidden bg-black/95 backdrop-blur-lg flex flex-col justify-between p-4 md:p-6 overflow-hidden" role="dialog" aria-modal="true" aria-label="Visor ampliado de fotografía">
+      
+      <!-- Encabezado del Lightbox -->
+      <div class="flex justify-between items-center z-10">
+        <div>
+          <h3 id="lightbox-title" class="text-white text-base md:text-xl font-bold">Título de la Fotografía</h3>
+          <p id="lightbox-counter" class="text-xs text-gold-400">Fotografía 1 de 3</p>
+        </div>
+        <button onclick="closeMuseumLightbox()" id="lightbox-close-btn" class="w-11 h-11 rounded-full bg-gray-800 text-gray-300 hover:text-white hover:bg-gold-500/20 border border-gray-700 flex items-center justify-center text-xl transition-all min-h-[44px]" aria-label="Cerrar visor">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Zona Central: Imagen Ampliada con Hotspots -->
+      <div class="relative flex-grow flex items-center justify-center my-4 overflow-hidden" onclick="closeMuseumHotspot(event)">
+        
+        <!-- Imagen Ampliada -->
+        <img id="lightbox-img" src="assets/images/museo/museo/museo2.jpg" alt="Fotografía ampliada" class="max-h-[60vh] md:max-h-[70vh] max-w-full object-contain rounded-lg gold-border" onerror="handleImageError(this, 'Fotografía ampliada')">
+
+        <!-- Contenedor de Hotspots dentro del Lightbox -->
+        <div id="lightbox-hotspots-container" class="absolute inset-0 max-h-[60vh] md:max-h-[70vh] max-w-full mx-auto my-auto pointer-events-none">
+          <!-- Se renderizan los puntos posicionados exactamente sobre la foto -->
+        </div>
+
+        <!-- Botón de Imagen Anterior (Lightbox) -->
+        <button onclick="previousMuseumImage(); event.stopPropagation();" class="absolute left-2 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/70 border border-gray-700 text-white hover:border-gold-500 flex items-center justify-center text-lg z-20 min-h-[44px]" aria-label="Imagen anterior">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+
+        <!-- Botón de Imagen Siguiente (Lightbox) -->
+        <button onclick="nextMuseumImage(); event.stopPropagation();" class="absolute right-2 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/70 border border-gray-700 text-white hover:border-gold-500 flex items-center justify-center text-lg z-20 min-h-[44px]" aria-label="Siguiente imagen">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+
+        <!-- Tarjeta Flotante Informativa del Hotspot Seleccionado -->
+        <div id="hotspot-detail-card" class="hidden absolute bottom-4 left-4 right-4 max-w-md mx-auto bg-cathedral-card backdrop-blur-xl gold-border-glow p-4 rounded-xl shadow-2xl z-40 fade-in" aria-live="polite">
+          <div class="flex justify-between items-start gap-2 mb-2">
+            <h5 id="hotspot-card-title" class="text-sm md:text-base font-bold text-gold-300 flex items-center gap-2">
+              <i id="hotspot-card-icon" class="fa-solid fa-circle-info text-gold-500"></i>
+              <span>Nombre del Elemento</span>
+            </h5>
+            <button onclick="closeMuseumHotspot(event)" class="text-gray-400 hover:text-white p-1 text-sm min-h-[44px]" aria-label="Cerrar detalle">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+          <p id="hotspot-card-desc" class="text-xs md:text-sm text-gray-200 leading-relaxed mb-2">
+            Explicación detallada del elemento seleccionado.
+          </p>
+          <div class="p-2 bg-gold-500/10 rounded-lg border border-gold-500/20">
+            <p id="hotspot-card-fact" class="text-[11px] md:text-xs text-gold-300 italic">
+              Dato interesante sobre este elemento...
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Pie del Lightbox -->
+      <div class="bg-cathedral-dark/90 gold-border p-3 rounded-xl max-w-2xl mx-auto w-full text-center">
+        <p id="lightbox-caption" class="text-xs md:text-sm text-gray-300">Descripción detallada de la imagen ampliada.</p>
+        <span class="text-[11px] text-gold-400/80 block mt-1">
+          <i class="fa-solid fa-circle-info me-1"></i> Toca los puntos dorados con signo + para descubrir detalles interactivos.
+        </span>
+      </div>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 5. FINAL DEL MINI MUSEO                    -->
+    <!-- ========================================== -->
+    <section id="museum-completion-screen" class="hidden fade-in py-8 text-center max-w-xl mx-auto">
+      <div class="bg-cathedral-card gold-border-glow rounded-2xl p-8 backdrop-blur-md">
+        <div class="w-20 h-20 rounded-full bg-gold-500/20 border border-gold-500/50 text-gold-400 text-4xl flex items-center justify-center mx-auto mb-6">
+          <i class="fa-solid fa-award"></i>
+        </div>
+        <h2 class="text-2xl md:text-3xl font-bold gold-gradient-text mb-3">Has completado el recorrido</h2>
+        <p class="text-gray-300 text-sm md:text-base leading-relaxed mb-8">
+          Felicidades por profundizar en la riqueza histórica, arquitectónica y espiritual de la Catedral Metropolitana de San Salvador.
+        </p>
+
+        <div class="space-y-3">
+          <button onclick="startMuseumQuiz()" class="gold-button w-full py-3 px-6 rounded-xl text-sm md:text-base flex items-center justify-center gap-2 min-h-[44px]">
+            <i class="fa-solid fa-clipboard-question"></i>
+            <span>Realizar desafío opcional</span>
+          </button>
+
+          <button onclick="goToExperienceMenu()" class="w-full py-3 px-6 rounded-xl border border-gray-700 text-gray-300 hover:border-gold-500 text-sm flex items-center justify-center gap-2 min-h-[44px]">
+            <i class="fa-solid fa-list-ul"></i>
+            <span>Volver al menú principal</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 6. DESAFÍO OPCIONAL DEL MUSEO              -->
+    <!-- ========================================== -->
+    <section id="museum-quiz-screen" class="hidden fade-in py-6 max-w-2xl mx-auto">
+      <div class="bg-cathedral-card gold-border rounded-2xl p-6 md:p-8 backdrop-blur-md">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-xl font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-graduation-cap text-gold-500"></i>
+            <span>Desafío Cultural</span>
+          </h2>
+          <span id="quiz-counter" class="text-xs text-gold-400 font-cinzel">Pregunta 1 de 3</span>
+        </div>
+
+        <div id="quiz-container" class="space-y-6">
+          <p id="quiz-question" class="text-gray-200 text-base md:text-lg font-semibold">Cargando pregunta...</p>
+          <div id="quiz-options" class="space-y-3">
+            <!-- Opciones inyectadas dinámicamente -->
+          </div>
+        </div>
+
+        <div id="quiz-feedback" class="hidden mt-4 p-4 rounded-xl text-sm text-center"></div>
+
+        <div class="mt-8 flex justify-between items-center">
+          <button onclick="showScreen('museum-completion-screen')" class="text-xs text-gray-400 hover:text-white min-h-[44px] px-3">
+            Cancelar desafío
+          </button>
+          <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden gold-button px-6 py-2.5 rounded-xl text-sm min-h-[44px]">
+            Siguiente
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 7. INTRODUCCIÓN DEL MINIJUEGO              -->
+    <!-- ========================================== -->
+    <section id="game-intro-screen" class="hidden fade-in py-8 text-center max-w-xl mx-auto">
+      <div class="bg-cathedral-card gold-border-glow rounded-2xl p-6 md:p-8 backdrop-blur-md">
+        <div class="w-20 h-20 rounded-full bg-gold-500/20 border border-gold-500/50 text-gold-400 text-4xl flex items-center justify-center mx-auto mb-6">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <!-- Nombre atractivo de la experiencia: se mantiene igual durante todo el recorrido del juego -->
+        <h2 class="text-2xl md:text-3xl font-bold text-white mb-2">Desafío del Explorador</h2>
+        <p class="text-gold-300 font-cinzel text-sm md:text-base mb-4">Pon a prueba lo aprendido en el museo</p>
+
+        <p class="text-gray-300 text-sm md:text-base leading-relaxed mb-8">
+          Has recorrido el Museo Virtual de la Catedral Metropolitana. Ahora es momento de comprobar cuánto aprendiste. Completa todos los desafíos para convertirte en un verdadero Explorador de la Catedral.
+        </p>
+
+        <div class="space-y-3">
+          <button onclick="startMinigame()" class="gold-button w-full py-3.5 px-6 rounded-xl text-base flex items-center justify-center gap-2 min-h-[44px]">
+            <i class="fa-solid fa-star"></i>
+            <span>Comenzar desafío</span>
+          </button>
+
+          <button onclick="goToExperienceMenu()" class="w-full py-3 px-6 rounded-xl border border-gray-700 text-gray-300 hover:border-gold-500 text-sm flex items-center justify-center gap-2 min-h-[44px]">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Volver al menú</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 8. PANTALLA PRINCIPAL DEL MINIJUEGO        -->
+    <!-- ========================================== -->
+    <section id="game-screen" class="hidden fade-in py-4">
+      <!-- Encabezado del Desafío del Explorador -->
+      <div class="bg-cathedral-card gold-border rounded-xl p-4 mb-4 backdrop-blur-md">
+        <div class="flex justify-between items-start mb-2 gap-2">
+          <div>
+            <span id="game-challenge-number" class="text-xs font-semibold text-gold-400 uppercase">Pregunta 1 de 10</span>
+            <h2 id="game-challenge-title" class="text-lg md:text-xl font-bold text-white">Historia</h2>
+          </div>
+          <div class="text-right shrink-0">
+            <span class="text-xs text-gray-400 block">
+              <i class="fa-solid fa-clock text-gold-500/80"></i>
+              <span id="game-timer-display">00:00</span>
+            </span>
+            <span id="game-score-display" class="text-xl font-bold text-gold-400 font-cinzel">⭐ 0</span>
+          </div>
+        </div>
+        <!-- Barra de progreso del juego (se actualiza automáticamente por pregunta) -->
+        <div class="w-full bg-gray-800 rounded-full h-2 overflow-hidden">
+          <div id="game-progress-bar" class="bg-gold-500 h-2 transition-all duration-300" style="width: 10%"></div>
+        </div>
+      </div>
+
+      <!-- Área de Juego (Contenedor Dinámico) -->
+      <div id="game-card" class="bg-cathedral-card gold-border rounded-2xl p-4 md:p-6 backdrop-blur-md mb-4 relative min-h-[360px] flex flex-col justify-between fade-in">
+
+        <!-- Pregunta actual -->
+        <div class="bg-gold-500/10 border border-gold-500/30 rounded-xl p-3 mb-4 text-center">
+          <p id="game-instruction" class="text-gold-300 text-sm md:text-base font-medium">Cargando pregunta...</p>
+        </div>
+
+        <!-- Escenario Interactivo: fotografía (si aplica) + opciones de respuesta -->
+        <div id="game-stage" class="relative w-full flex-grow flex items-center justify-center overflow-hidden rounded-xl border border-gray-800 bg-black/40">
+          <!-- Contenido inyectado dinámicamente según la pregunta -->
+        </div>
+
+        <!-- Retroalimentación: correcto/incorrecto + explicación -->
+        <div id="game-feedback" class="hidden mt-4 p-3 rounded-xl text-sm transition-all">
+          <p id="game-feedback-result" class="font-bold mb-1"></p>
+          <p id="game-feedback-explanation" class="text-gray-200 text-xs md:text-sm leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- Navegación y Control del Desafío -->
+      <div class="flex justify-between items-center gap-4">
+        <button onclick="confirmExitGame()" class="px-4 py-2 text-xs text-gray-400 hover:text-gold-400 transition-colors min-h-[44px] flex items-center gap-1">
+          <i class="fa-solid fa-door-arrow-left"></i> Salir al menú
+        </button>
+
+        <button id="game-next-btn" onclick="nextGameChallenge()" disabled class="gold-button px-6 py-2.5 rounded-xl text-sm flex items-center gap-2 min-h-[44px]" aria-label="Continuar a la siguiente pregunta">
+          <span>Continuar</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 9. RESULTADO FINAL DEL MINIJUEGO           -->
+    <!-- ========================================== -->
+    <section id="game-results-screen" class="hidden fade-in py-6 text-center max-w-xl mx-auto">
+      <div class="bg-cathedral-card gold-border-glow rounded-2xl p-6 md:p-8 backdrop-blur-md">
+        <div class="w-20 h-20 rounded-full bg-gold-500/20 border border-gold-500/50 text-gold-400 text-4xl flex items-center justify-center mx-auto mb-4">
+          <i class="fa-solid fa-trophy"></i>
+        </div>
+        
+        <h2 id="result-title" class="text-2xl md:text-3xl font-bold gold-gradient-text mb-1">¡Desafío completado!</h2>
+        <p id="result-badge" class="text-lg text-gold-300 font-cinzel font-semibold mb-1">🏆 Maestro de la Catedral</p>
+        <p id="result-badge-message" class="text-xs md:text-sm text-gray-400 italic mb-4">Mensaje motivador de la insignia obtenida.</p>
+
+        <!-- Tarjeta de Resultados -->
+        <div class="bg-cathedral-dark/80 gold-border rounded-xl p-4 mb-6 grid grid-cols-2 gap-4">
+          <div>
+            <span class="text-xs text-gray-400 block mb-1">Respuestas Correctas</span>
+            <span id="final-score" class="text-3xl font-bold text-gold-400 font-cinzel">10</span>
+            <span id="final-challenges" class="text-xs text-gray-500 block">/ 10 preguntas</span>
+          </div>
+          <div>
+            <span class="text-xs text-gray-400 block mb-1">Porcentaje</span>
+            <span id="final-percentage" class="text-3xl font-bold text-white font-cinzel">100%</span>
+            <span class="text-xs text-gray-500 block">
+              <i class="fa-solid fa-clock"></i> <span id="final-time">00:00</span>
+            </span>
+          </div>
+        </div>
+
+        <p class="text-xs text-gray-400 italic mb-6">
+          Puedes mostrar este resultado al encargado de la actividad.
+        </p>
+
+        <div class="space-y-3">
+          <button onclick="startMinigame()" class="gold-button w-full py-3 px-6 rounded-xl text-sm md:text-base flex items-center justify-center gap-2 min-h-[44px]">
+            <i class="fa-solid fa-rotate-right"></i>
+            <span>Jugar nuevamente</span>
+          </button>
+
+          <button onclick="startMuseum()" class="w-full py-3 px-6 rounded-xl border border-gold-500/40 text-gold-300 hover:bg-gold-500/10 text-sm flex items-center justify-center gap-2 min-h-[44px]">
+            <i class="fa-solid fa-church"></i>
+            <span>Volver al Museo</span>
+          </button>
+
+          <button onclick="goToExperienceMenu()" class="w-full py-2.5 px-6 rounded-xl text-gray-400 hover:text-white text-xs min-h-[44px]">
+            Regresar al Menú Principal
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PIE DE PÁGINA DISCRETO -->
+  <footer class="py-4 text-center text-xs text-gray-400 border-t border-gray-800/80 mt-auto">
+    <p>Catedral Metropolitana de San Salvador &copy; Proyecto Patrimonial Digital</p>
+  </footer>
+
+  <!-- ========================================== -->
+  <!-- JAVASCRIPT PRINCIPAL                       -->
+  <!-- ========================================== -->
+  <script>
+    // ===============================
+    // ESTADO GENERAL DE LA APLICACIÓN
+    // ===============================
+    let currentScreen = 'welcome-screen';
+    
+    // Estado del Museo
+    let currentMuseumRoom = 0;
+    let currentMuseumImage = 0;
+    let activeMuseumHotspot = null;
+    let currentQuizIndex = 0;
+
+    // Estado del Minijuego ("Desafío del Explorador")
+    // currentGameChallenge ahora representa el índice de la PREGUNTA actual (0 a 9)
+    let currentGameChallenge = 0;
+    let gameScore = 0;
+    // completedChallenges registra qué preguntas ya sumaron puntos, para no duplicar el puntaje
+    const completedChallenges = new Set();
+    let gameCorrectCount = 0;
+    let gameStartTime = null;
+    let gameTimerInterval = null;
+    let answerLocked = false;
+
+    // ===============================
+    // ESTRUCTURA DE DATOS DEL MUSEO
+    // ===============================
+    const museumRooms = [
+      {
+        id: "historia",
+        title: "Historia y transformaciones",
+        subtitle: "Un templo reconstruido junto con la ciudad",
+        introduction: "La Catedral Metropolitana de San Salvador ocupa un sitio de profundo valor histórico en el corazón de la capital. El templo ha resurgido tras múltiples eventos históricos, convirtiéndose en el símbolo de resiliencia patrimonial del pueblo salvadoreño.",
+        sections: [
+          {
+            title: "El corazón religioso de la capital",
+            text: "Desde la época colonial, este espacio frente a la plaza principal ha albergado las sedes parroquiales y catedralicias de la ciudad. Su ubicación central conecta la fe, la política y la historia cívica de El Salvador."
+          },
+          {
+            title: "Destrucción y reconstrucción",
+            text: "El antiguo templo de madera sufrio devastadores incendios en el siglo XIX y XX, además de daños sísmicos significativos. Cada tragedia dio paso a un renovado esfuerzo comunitario para erigir un templo más imponente."
+          },
+          {
+            title: "La Catedral actual",
+            text: "La construcción del edificio moderno de concreto comenzó a mediados del siglo XX. Tras décadas de trabajo artesanal y arquitectónico, la Catedral fue consagrada como la principal sede del Arzobispado."
+          }
+        ],
+        highlightedFact: "La historia de la Catedral refleja la capacidad de reconstrucción constante de la ciudad de San Salvador ante los desastres naturales.",
+        gallery: [
+          {
+            src: "assets/images/museo/historia/fachada-actual.jpg",
+            alt: "Fachada principal de la Catedral Metropolitana de San Salvador",
+            title: "Fachada Principal Contemporánea",
+            caption: "Vista frontal del templo en el centro histórico frente a la plaza.",
+            hotspots: [
+              {
+                id: "torre-izq",
+                x: 22,
+                y: 28,
+                title: "Campanario Izquierdo",
+                icon: "fa-bell",
+                description: "Alberga las campanas principales que marcan los horarios litúrgicos y festividades cívicas.",
+                fact: "Dato: Las campanas repican tradicionalmente en fechas patrias y patronales."
+              },
+              {
+                id: "entrada-principal",
+                x: 50,
+                y: 72,
+                title: "Entrada Central",
+                icon: "fa-door-open",
+                description: "Pórtico monumental que recibe a miles de peregrinos y visitantes diariamente.",
+                fact: "Dato: Diseñada con amplias escalinatas para el acceso masivo."
+              },
+              {
+                id: "cruz-superior",
+                x: 50,
+                y: 12,
+                title: "Cruz Superior",
+                icon: "fa-cross",
+                description: "Remate superior que simboliza la fe cristiana en la cúspide de la estructura.",
+                fact: "Dato: Visible desde diversos puntos elevados de la capital."
+              }
+            ]
+          },
+          {
+            src: "assets/images/museo/museo/museo5.jpg",
+            alt: "Construcción histórica de la estructura de concreto de la Catedral",
+            title: "Altar Catedral",
+            caption: "Interior de la catedral San Salvador",
+            hotspots: [
+              {
+                id: "estructura-concreto",
+                x: 50,
+                y: 40,
+                title: "Nave de Concreto",
+                icon: "fa-cubes",
+                description: "Estructura monumental diseñada para resistir terremotos de gran magnitud.",
+                fact: "Dato: Se utilizaron técnicas modernas de ingeniería Antisísmica para la época."
+              }
+            ]
+          },
+          {
+            src: "assets/images/museo/historia/plaza-barrios.jpg",
+            alt: "Vista de la Catedral desde la Plaza Gerardo Barrios",
+            title: "Entorno Urbano e Histórico",
+            caption: "Relación cívica con la Plaza Gerardo Barrios y el Palacio Nacional.",
+            hotspots: [
+              {
+                id: "plaza-publica",
+                x: 50,
+                y: 80,
+                title: "Plaza Gerardo Barrios",
+                icon: "fa-tree",
+                description: "Espacio público de encuentro social adyacente a la Catedral.",
+                fact: "Dato: Escenario de actos solemnes e históricos."
+              }
+            ]
+          }
+        ],
+        sources: [
+          {
+            name: "Ministerio de Cultura de El Salvador",
+            url: "https://www.cultura.gob.sv"
+          },
+          {
+            name: "Arzobispado de San Salvador",
+            url: "https://www.arzobispadosansalvador.org"
+          }
+        ]
+      },
+      {
+        id: "arquitectura",
+        title: "Arquitectura y arte",
+        subtitle: "Formas, símbolos y expresión salvadoreña",
+        introduction: "La Catedral fusiona el estilo eclesial clásico con elementos artísticos autóctonos. Sus imponentes dimensiones y coloridos detalles la convierten en una joya visual del centro de San Salvador.",
+        sections: [
+          {
+            title: "Una fachada monumental",
+            text: "El exterior destaca por sus torres elevadas y arcos principales que guían la mirada del observador hacia las alturas, combinando líneas verticales y de equilibrio."
+          },
+          {
+            title: "La cúpula principal",
+            text: "Se eleva sobre la nave central y constituye uno de los elementos más reconocibles del perfil urbano de San Salvador, decorada con tonos intensos y motivos místicos."
+          },
+          {
+            title: "Arte e identidad salvadoreña",
+            text: "La Catedral ha albergado notables expresiones de arte popular salvadoreño, destacando los motivos artesanales que reflejan la paz y la identidad cultural."
+          }
+        ],
+        highlightedFact: "La Catedral reúne arquitectura religiosa sobria con expresiones artísticas vinculadas directamente a la cultura salvadoreña.",
+        gallery: [
+          {
+            src: "assets/images/museo/arquitectura/cupula-exterior.jpg",
+            alt: "Vista exterior de la gran cúpula de la Catedral Metropolitana",
+            title: "Cúpula Exterior",
+            caption: "La majestuosa cúpula resplandece en el horizonte capitalino.",
+            hotspots: [
+              {
+                id: "linterna",
+                x: 50,
+                y: 18,
+                title: "Linterna de la Cúpula",
+                icon: "fa-sun",
+                description: "Estructura superior que permite el ingreso de luz cenital al interior.",
+                fact: "Dato: Coronado con un remate de bronce."
+              },
+              {
+                id: "base-cupula",
+                x: 50,
+                y: 50,
+                title: "Base de la Cúpula",
+                icon: "fa-circle-notch",
+                description: "Anillo estructural adornado con franjas de azulejos coloreados.",
+                fact: "Dato: Los colores vivos capturan la luz solar durante todo el día."
+              }
+            ]
+          },
+          {
+            src: "assets/images/museo/arquitectura/cupula-interior.jpg",
+            alt: "Vista interior cenital de la cúpula pintada",
+            title: "Interior de la Cúpula",
+            caption: "Vista desde la nave central hacia el domo pintado.",
+            hotspots: [
+              {
+                id: "ojo-cenital",
+                x: 50,
+                y: 45,
+                title: "Ojo Cenital",
+                icon: "fa-eye",
+                description: "Punto de iluminación natural que baña de luz el altar principal.",
+                fact: "Dato: Simboliza la presencia divina proyectada sobre la asamblea."
+              }
+            ]
+          },
+          {
+            src: "assets/images/museo/arquitectura/mural-llort.jpg",
+            alt: "Detalle del arte artesanal inspirado en Fernando Llort",
+            title: "Arte Artesanal de La Palma",
+            caption: "Motivos coloridos de paz y trabajo representativos del país.",
+            hotspots: [
+              {
+                id: "motivo-palma",
+                x: 50,
+                y: 50,
+                title: "Estilo La Palma",
+                icon: "fa-palette",
+                description: "Diseños caracterizados por líneas negras y colores vivos ideados por Fernando Llort.",
+                fact: "Dato: Representa palomas, casas de campo y el sol radiante."
+              }
+            ]
+          }
+        ],
+        sources: [
+          {
+            name: "Guía de Patrimonio Cultural de El Salvador",
+            url: "https://www.cultura.gob.sv"
+          }
+        ]
+      },
+      {
+        id: "elementos",
+        title: "Elementos emblemáticos",
+        subtitle: "Espacios de memoria, devoción y peregrinación",
+        introduction: "Dentro de la Catedral se conservan tesoros de gran valor religioso e histórico. Espacios subterráneos y monumentos convierten a la Catedral en un destino de devoción mundial.",
+        sections: [
+          {
+            title: "La cripta subterránea",
+            text: "Ubicada bajo el altar mayor, es un espacio de silencio y recogimiento espiritual donde reposan célebres figuras eclesiales."
+          },
+          {
+            title: "Memoria de San Óscar Romero",
+            text: "Lugar de descanso de San Óscar Arnulfo Romero, obispo y mártir, venerado por peregrinos locales e internacionales."
+          },
+          {
+            title: "Símbolos de devoción",
+            text: "Esculturas del Divino Salvador del Mundo y relieves de los cuatro evangelistas adornan los rincones sagrados del templo."
+          }
+        ],
+        highlightedFact: "La cripta de San Óscar Arnulfo Romero es uno de los destinos de peregrinación internacional más concurridos de Centroamérica.",
+        gallery: [
+          {
+            src: "assets/images/museo/museo/museo7.jpg",
+            alt: "Monumento funerario de San Óscar Arnulfo Romero en la cripta",
+            title: "Escultura Funeraria de San Óscar Romero",
+            caption: "Obra en bronce rodeada por los cuatro evangelistas.",
+            hotspots: [
+              {
+                id: "escultura-romero",
+                x: 50,
+                y: 40,
+                title: "Figura de San Óscar Romero",
+                icon: "fa-user-tie",
+                description: "Representación yacente del santo salvadoreño custodiado en paz.",
+                fact: "Dato: Moldeada en bronce por renombrados artistas funerarios."
+              },
+              {
+                id: "evangelista-1",
+                x: 20,
+                y: 30,
+                title: "Evangelista San Mateo",
+                icon: "fa-book-bible",
+                description: "Una de las cuatro esculturas de la guardia de honor que rodea el sepulcro.",
+                fact: "Dato: Simboliza la proclamación de la Palabra."
+              },
+              {
+                id: "evangelista-2",
+                x: 80,
+                y: 30,
+                title: "Evangelista San Juan",
+                icon: "fa-feather",
+                description: "Figura custodia en una de las esquinas de la tumba de bronce.",
+                fact: "Dato: Sostiene los evangelios en actitud de oración."
+              }
+            ]
+          },
+          {
+            src: "assets/images/museo/museo/museo3.jpg",
+            alt: "Nave subterránea de la cripta de la Catedral",
+            title: "Interior de la Cripta",
+            caption: "Amplio espacio de oración e iluminación tenue subterránea.",
+            hotspots: [
+              {
+                id: "pasillo-cripta",
+                x: 50,
+                y: 65,
+                title: "Nave de Oración",
+                icon: "fa-hands-praying",
+                description: "Área destinada a las misas de peregrinos y momentos de contemplación.",
+                fact: "Dato: Cuenta con su propio altar dedicado."
+              }
+            ]
+          },
+          {
+            src: "assets/images/museo/museo/museo4.jpg",
+            alt: "Imagen patronal del Divino Salvador del Mundo",
+            title: "Divino Salvador del Mundo",
+            caption: "Imagen titular del Santo Patrono de la nación salvadoreña.",
+            hotspots: [
+              {
+                id: "imagen-patronal",
+                x: 50,
+                y: 35,
+                title: "Escultura Patronal",
+                icon: "fa-cross",
+                description: "Representación de Jesucristo Transfigurado Bendiciendo al Mundo.",
+                fact: "Dato: Centro de las solemnes Fiestas Agostinas cada año."
+              }
+            ]
+          }
+        ],
+        sources: [
+          {
+            name: "Fundación Monseñor Romero",
+            url: "http://www.fundacionromero.org.sv"
+          }
+        ]
+      },
+      {
+        id: "acontecimientos",
+        title: "Acontecimientos y tradiciones",
+        subtitle: "Un escenario de la vida religiosa y social del país",
+        introduction: "La Catedral no es solo un monumento del pasado, sino un escenario vivo de fe, historia patria y grandes convocatorias populares que marcan la identidad nacional.",
+        sections: [
+          {
+            title: "Visitas que marcaron la historia",
+            text: "El Papa San Juan Pablo II visitó la Catedral en dos ocasiones históricas (1983 y 1996), momentos que congregaron a cientos de miles de salvadoreños."
+          },
+          {
+            title: "Centro de las celebraciones de agosto",
+            text: "Cada año, la Catedral es el destino final de la célebre procesión de 'La Bajada' durante las Fiestas Patronales del Divino Salvador del Mundo."
+          },
+          {
+            title: "Campanas y vida cívica",
+            text: "El sonido de sus campanas marca las horas y acontecimientos de mayor relevancia de la capital salvadoreña."
+          }
+        ],
+        highlightedFact: "La Catedral continúa siendo el espacio activo de reunión, oración y memoria colectiva más influyente del país.",
+        gallery: [
+          {
+            src: "assets/images/museo/museo/museo9.jpg",
+            alt: "Recuerdo conmemorativo de la visita de San Juan Pablo II",
+            title: "Hito de las Visitas Papales",
+            caption: "Recuerdo conmemorativo de la presencia del Papa Juan Pablo II.",
+            hotspots: [
+              {
+                id: "placa-papal",
+                x: 50,
+                y: 45,
+                title: "Inscripción Conmemorativa",
+                icon: "fa-certificate",
+                description: "Placa que testimonia la oración del Santo Padre ante la tumba de Monseñor Romero.",
+                fact: "Dato: Ocurrió el 6 de marzo de 1983 y el 8 de febrero de 1996."
+              }
+            ]
+          },
+          {
+            src: "assets/images/museo/museo/museo8.webp",
+            alt: "Procesión tradicional de las Fiestas Agostinas frente a la Catedral",
+            title: "Fiestas Agostinas y 'La Bajada'",
+            caption: "Multitudinaria tradición del 5 de agosto frente a la Catedral.",
+            hotspots: [
+              {
+                id: "anda-procesional",
+                x: 50,
+                y: 40,
+                title: "Anda Procesional",
+                icon: "fa-people-group",
+                description: "Estructura sobre la cual se transporta la imagen patronal durante la celebración.",
+                fact: "Dato: Culmina con la 'Transfiguración' frente al atrio de la Catedral."
+              }
+            ]
+          },
+          {
+            src: "assets/images/museo/acontecimientos/campanarios.jpg",
+            alt: "Campanas históricas situadas en las torres de la Catedral",
+            title: "Campanarios de la Catedral",
+            caption: "Las campanas rítmicas de las torres elevadas.",
+            hotspots: [
+              {
+                id: "campana-principal",
+                x: 45,
+                y: 35,
+                title: "Campana Broncínea",
+                icon: "fa-bell",
+                description: "Fundida especialmente para resonar en todo el perímetro del centro histórico.",
+                fact: "Dato: Su sonido anuncia solemnidades y llamados a misa."
+              }
+            ]
+          }
+        ],
+        sources: [
+          {
+            name: "Alcaldía Municipal de San Salvador",
+            url: "https://sansalvador.gob.sv"
+          }
+        ]
+      }
+    ];
+
+    // Preguntas del Quiz Opcional del Museo
+    const museumQuizData = [
+      {
+        question: "¿Qué célebre artista salvadoreño diseñó los coloridos motivos de artesanía de La Palma asociados a la Catedral?",
+        options: ["Fernando Llort", "Salarrué", "Valero Lecha", "Carlos Cañas"],
+        correct: 0
+      },
+      {
+        question: "¿Qué figura histórica y santa reposa en la cripta subterránea de la Catedral?",
+        options: ["San Juan Pablo II", "San Óscar Arnulfo Romero", "San Pedro Claver", "San Francisco de Asís"],
+        correct: 1
+      },
+      {
+        question: "¿En cuántas ocasiones visitó el Papa San Juan Pablo II la Catedral Metropolitana?",
+        options: ["Una vez", "Tres veces", "Dos veces", "Nunca"],
+        correct: 2
+      }
+    ];
+
+    // ===============================
+    // NAVEGACIÓN GENERAL ENTRE PANTALLAS
+    // ===============================
+    function showScreen(screenId) {
+      const screens = [
+        'welcome-screen',
+        'experience-menu-screen',
+        'museum-screen',
+        'museum-completion-screen',
+        'museum-quiz-screen',
+        'game-intro-screen',
+        'game-screen',
+        'game-results-screen'
+      ];
+
+      screens.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          if (id === screenId) {
+            el.classList.remove('hidden');
+          } else {
+            el.classList.add('hidden');
+          }
+        }
+      });
+
+      // Detener el cronómetro del Desafío del Explorador si se abandona esa pantalla
+      if (screenId !== 'game-screen' && typeof stopGameTimer === 'function') {
+        stopGameTimer();
+      }
+
+      currentScreen = screenId;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goToWelcome() {
+      showScreen('welcome-screen');
+    }
+
+    function goToExperienceMenu() {
+      showScreen('experience-menu-screen');
+    }
+
+    // ===============================
+    // LÓGICA COMPLETA DEL MINI MUSEO
+    // ===============================
+
+    function startMuseum() {
+      currentMuseumRoom = 0;
+      currentMuseumImage = 0;
+      activeMuseumHotspot = null;
+      renderMuseumRoom();
+      showScreen('museum-screen');
+    }
+
+    function renderMuseumRoom() {
+      const room = museumRooms[currentMuseumRoom];
+      if (!room) return;
+
+      // Restablecer índice de imagen y hotspot
+      currentMuseumImage = 0;
+      activeMuseumHotspot = null;
+
+      // Encabezado
+      document.getElementById('museum-room-title').textContent = room.title;
+      document.getElementById('museum-room-subtitle').textContent = room.subtitle;
+      document.getElementById('museum-room-counter').textContent = `Sala ${currentMuseumRoom + 1} de ${museumRooms.length}`;
+      document.getElementById('museum-room-intro').textContent = room.introduction;
+      document.getElementById('museum-highlighted-fact').textContent = room.highlightedFact;
+
+      // Progreso
+      const progressPercent = ((currentMuseumRoom + 1) / museumRooms.length) * 100;
+      document.getElementById('museum-progress-bar').style.width = `${progressPercent}%`;
+
+      // Renderizar Bloques Informativos
+      renderMuseumSections(room.sections);
+
+      // Renderizar Fuentes
+      renderMuseumSources(room.sources);
+
+      // Renderizar Galería de Fotografías
+      renderMuseumGallery();
+
+      // Control de Botones de Navegación de la Sala
+      const prevBtn = document.getElementById('museum-prev-btn');
+      const nextBtn = document.getElementById('museum-next-btn');
+
+      prevBtn.disabled = currentMuseumRoom === 0;
+
+      if (currentMuseumRoom === museumRooms.length - 1) {
+        nextBtn.innerHTML = `<span>Finalizar recorrido</span> <i class="fa-solid fa-check"></i>`;
+      } else {
+        nextBtn.innerHTML = `<span>Siguiente sala</span> <i class="fa-solid fa-chevron-right"></i>`;
+      }
+    }
+
+    function renderMuseumSections(sections) {
+      const container = document.getElementById('museum-sections-container');
+      container.innerHTML = '';
+
+      sections.forEach(sec => {
+        const div = document.createElement('div');
+        div.className = "bg-cathedral-dark/80 gold-border p-4 rounded-xl space-y-1";
+        div.innerHTML = `
+          <h4 class="text-sm md:text-base font-bold text-gold-400 font-cinzel">${sec.title}</h4>
+          <p class="text-xs md:text-sm text-gray-300 leading-relaxed">${sec.text}</p>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function renderMuseumSources(sources) {
+      const container = document.getElementById('museum-sources-container');
+      container.innerHTML = '';
+
+      if (!sources || sources.length === 0) {
+        container.textContent = "Fuente pendiente de verificación";
+        return;
+      }
+
+      sources.forEach((src, idx) => {
+        if (src.url) {
+          const a = document.createElement('a');
+          a.href = src.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.className = "text-gold-400 hover:underline flex items-center gap-1 font-medium";
+          a.innerHTML = `${src.name} <i class="fa-solid fa-up-right-from-square text-[10px]"></i>`;
+          container.appendChild(a);
+        } else {
+          const span = document.createElement('span');
+          span.className = "text-gray-400";
+          span.textContent = src.name;
+          container.appendChild(span);
+        }
+        if (idx < sources.length - 1) {
+          container.appendChild(document.createTextNode(" • "));
+        }
+      });
+    }
+
+    function renderMuseumGallery() {
+      const room = museumRooms[currentMuseumRoom];
+      if (!room || !room.gallery || room.gallery.length === 0) return;
+
+      const photoData = room.gallery[currentMuseumImage];
+
+      // Actualizar Imagen Principal
+      const mainImg = document.getElementById('museum-gallery-main-img');
+      const mainContainer = document.getElementById(
+        'museum-gallery-main-container'
+      );
+
+      // Borrar el aviso de error de la fotografía anterior
+      const previousFallback = mainContainer.querySelector(
+        '.image-error-fallback'
+      );
+
+      if (previousFallback) {
+        previousFallback.remove();
+      }
+
+      // Volver a mostrar la etiqueta img
+      mainImg.classList.remove('hidden');
+      mainImg.style.display = '';
+
+      mainImg.src = photoData.src;
+      mainImg.alt = photoData.alt;
+
+      document.getElementById('museum-image-title').textContent = photoData.title;
+      document.getElementById('museum-image-caption').textContent = photoData.caption;
+      document.getElementById('museum-image-counter').textContent = `Fotografía ${currentMuseumImage + 1} de ${room.gallery.length}`;
+
+      // Renderizar Hotspots de la Vista Previa Normal
+      renderHotspotsContainer('museum-main-hotspots-container', photoData.hotspots, false);
+
+      // Renderizar Miniaturas
+      const thumbsContainer = document.getElementById('museum-thumbnails-container');
+      thumbsContainer.innerHTML = '';
+
+      room.gallery.forEach((photo, idx) => {
+        const thumbBtn = document.createElement('button');
+        thumbBtn.className = `relative flex-shrink-0 w-20 h-16 rounded-lg overflow-hidden border-2 transition-all min-h-[44px] ${idx === currentMuseumImage ? 'border-gold-500 scale-105 shadow-md shadow-gold-500/20' : 'border-gray-700 opacity-60 hover:opacity-100'}`;
+        thumbBtn.onclick = (e) => {
+          e.stopPropagation();
+          selectMuseumImage(idx);
+        };
+        thumbBtn.innerHTML = `
+          <img src="${photo.src}" alt="${photo.alt}" class="w-full h-full object-cover" onerror="handleImageError(this, '${photo.title}')">
+        `;
+        thumbsContainer.appendChild(thumbBtn);
+      });
+    }
+
+    function selectMuseumImage(index) {
+      const room = museumRooms[currentMuseumRoom];
+      if (!room || !room.gallery[index]) return;
+
+      currentMuseumImage = index;
+      activeMuseumHotspot = null;
+
+      renderMuseumGallery();
+
+      // Si el Lightbox está abierto, actualizarlo también
+      const lightbox = document.getElementById('museum-lightbox');
+      if (!lightbox.classList.contains('hidden')) {
+        updateLightboxContent();
+      }
+    }
+
+    function nextMuseumImage() {
+      const room = museumRooms[currentMuseumRoom];
+      if (!room) return;
+      const nextIdx = (currentMuseumImage + 1) % room.gallery.length;
+      selectMuseumImage(nextIdx);
+    }
+
+    function previousMuseumImage() {
+      const room = museumRooms[currentMuseumRoom];
+      if (!room) return;
+      const prevIdx = (currentMuseumImage - 1 + room.gallery.length) % room.gallery.length;
+      selectMuseumImage(prevIdx);
+    }
+
+    function prevMuseumRoom() {
+      if (currentMuseumRoom > 0) {
+        currentMuseumRoom--;
+        renderMuseumRoom();
+      }
+    }
+
+    function nextMuseumRoom() {
+      if (currentMuseumRoom < museumRooms.length - 1) {
+        currentMuseumRoom++;
+        renderMuseumRoom();
+      } else {
+        showScreen('museum-completion-screen');
+      }
+    }
+
+    // ===============================
+    // HOTSPOTS (PUNTOS DE INTERÉS)
+    // ===============================
+
+    function renderHotspotsContainer(containerId, hotspots, isLightbox = false) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = '';
+
+      if (!hotspots || hotspots.length === 0) return;
+
+      hotspots.forEach(hs => {
+        const btn = document.createElement('button');
+        btn.className = 'museum-hotspot';
+        btn.style.left = `${hs.x}%`;
+        btn.style.top = `${hs.y}%`;
+        btn.setAttribute('aria-label', `Descubrir detalles sobre ${hs.title}`);
+        btn.innerHTML = `<i class="fa-solid ${hs.icon || 'fa-plus'} text-xs"></i>`;
+
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          if (!isLightbox) {
+            openMuseumLightbox();
+          }
+          showMuseumHotspot(hs);
+        };
+
+        container.appendChild(btn);
+      });
+    }
+
+    function showMuseumHotspot(hs) {
+      activeMuseumHotspot = hs;
+
+      document.getElementById('hotspot-card-title').querySelector('span').textContent = hs.title;
+      document.getElementById('hotspot-card-icon').className = `fa-solid ${hs.icon || 'fa-circle-info'} text-gold-500`;
+      document.getElementById('hotspot-card-desc').textContent = hs.description;
+      document.getElementById('hotspot-card-fact').textContent = hs.fact || '';
+
+      const card = document.getElementById('hotspot-detail-card');
+      card.classList.remove('hidden');
+    }
+
+    function closeMuseumHotspot(e) {
+      if (e) e.stopPropagation();
+      activeMuseumHotspot = null;
+      const card = document.getElementById('hotspot-detail-card');
+      if (card) card.classList.add('hidden');
+    }
+
+    // ===============================
+    // LIGHTBOX / VISOR AMPLIADO
+    // ===============================
+
+    function openMuseumLightbox() {
+      const lightbox = document.getElementById('museum-lightbox');
+      lightbox.classList.remove('hidden');
+      document.body.style.overflow = 'hidden'; // Bloquear scroll del fondo
+
+      updateLightboxContent();
+
+      // Foco accesible al botón de cierre
+      document.getElementById('lightbox-close-btn').focus();
+    }
+
+    function closeMuseumLightbox() {
+      const lightbox = document.getElementById('museum-lightbox');
+      lightbox.classList.add('hidden');
+      document.body.style.overflow = ''; // Restaurar scroll
+
+      closeMuseumHotspot();
+    }
+
+    function updateLightboxContent() {
+      const room = museumRooms[currentMuseumRoom];
+      if (!room || !room.gallery[currentMuseumImage]) return;
+
+      const photoData = room.gallery[currentMuseumImage];
+
+      document.getElementById('lightbox-img').src = photoData.src;
+      document.getElementById('lightbox-img').alt = photoData.alt;
+      document.getElementById('lightbox-title').textContent = photoData.title;
+      document.getElementById('lightbox-caption').textContent = photoData.caption;
+      document.getElementById('lightbox-counter').textContent = `Fotografía ${currentMuseumImage + 1} de ${room.gallery.length}`;
+
+      // Renderizar hotspots dentro del Lightbox
+      renderHotspotsContainer('lightbox-hotspots-container', photoData.hotspots, true);
+
+      // Ocultar tarjeta informativa previa al cambiar imagen
+      closeMuseumHotspot();
+    }
+
+    // Evento Tecla Escape para cerrar Lightbox y Flechas para navegar
+    window.addEventListener('keydown', (e) => {
+      const lightbox = document.getElementById('museum-lightbox');
+      if (lightbox && !lightbox.classList.contains('hidden')) {
+        if (e.key === 'Escape') {
+          closeMuseumLightbox();
+        } else if (e.key === 'ArrowRight') {
+          nextMuseumImage();
+        } else if (e.key === 'ArrowLeft') {
+          previousMuseumImage();
+        }
+      }
+    });
+
+    // ===============================
+    // QUIZ OPCIONAL DEL MUSEO
+    // ===============================
+
+    function startMuseumQuiz() {
+      currentQuizIndex = 0;
+      renderQuizQuestion();
+      showScreen('museum-quiz-screen');
+    }
+
+    function renderQuizQuestion() {
+      const q = museumQuizData[currentQuizIndex];
+      if (!q) return;
+
+      document.getElementById('quiz-counter').textContent = `Pregunta ${currentQuizIndex + 1} de ${museumQuizData.length}`;
+      document.getElementById('quiz-question').textContent = q.question;
+
+      const optionsContainer = document.getElementById('quiz-options');
+      optionsContainer.innerHTML = '';
+
+      const feedbackEl = document.getElementById('quiz-feedback');
+      feedbackEl.classList.add('hidden');
+
+      const nextBtn = document.getElementById('quiz-next-btn');
+      nextBtn.classList.add('hidden');
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = "w-full text-left p-3.5 rounded-xl border border-gray-700 bg-cathedral-dark hover:border-gold-500/60 transition-all text-sm text-gray-200 flex items-center gap-3 min-h-[44px]";
+        btn.innerHTML = `<span class="w-6 h-6 rounded-full bg-gold-500/20 text-gold-400 flex items-center justify-center text-xs font-bold">${String.fromCharCode(65 + idx)}</span> <span>${opt}</span>`;
+        btn.onclick = () => selectQuizAnswer(idx, q.correct);
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function selectQuizAnswer(selectedIndex, correctIndex) {
+      const options = document.getElementById('quiz-options').children;
+      for (let btn of options) {
+        btn.disabled = true;
+      }
+
+      const feedbackEl = document.getElementById('quiz-feedback');
+      feedbackEl.classList.remove('hidden');
+
+      if (selectedIndex === correctIndex) {
+        options[selectedIndex].classList.add('border-green-500', 'bg-green-900/30');
+        feedbackEl.className = "mt-4 p-3 rounded-xl text-sm text-center bg-green-900/40 border border-green-500/40 text-green-300";
+        feedbackEl.textContent = "¡Correcto! Excelente comprensión de la historia de la Catedral.";
+      } else {
+        options[selectedIndex].classList.add('border-red-500', 'bg-red-900/30');
+        options[correctIndex].classList.add('border-green-500', 'bg-green-900/30');
+        feedbackEl.className = "mt-4 p-3 rounded-xl text-sm text-center bg-red-900/40 border border-red-500/40 text-red-300";
+        feedbackEl.textContent = "Respuesta incorrecta. Revisa el contenido de las salas para conocer más.";
+      }
+
+      const nextBtn = document.getElementById('quiz-next-btn');
+      nextBtn.classList.remove('hidden');
+      if (currentQuizIndex === museumQuizData.length - 1) {
+        nextBtn.textContent = "Terminar Desafío";
+      } else {
+        nextBtn.textContent = "Siguiente Pregunta";
+      }
+    }
+
+    function nextQuizQuestion() {
+      if (currentQuizIndex < museumQuizData.length - 1) {
+        currentQuizIndex++;
+        renderQuizQuestion();
+      } else {
+        goToExperienceMenu();
+      }
+    }
+
+    // ===============================
+    // DESAFÍO DEL EXPLORADOR (antes "Minijuego")
+    // ===============================
+    // Estructura: 5 desafíos temáticos con 2 preguntas cada uno (10 preguntas en total).
+    // Tipos de pregunta combinados: opción múltiple, verdadero/falso y una pregunta con
+    // fotografía real (ubicada en el último desafío). Todo el contenido se relaciona
+    // directamente con lo presentado en el Mini Museo Virtual.
+    const gameChallenges = [
+      {
+        theme: "Historia",
+        questions: [
+          {
+            type: "mc",
+            question: "Según lo visto en la sala de Historia, ¿qué llevó a reconstruir el templo varias veces a lo largo de los años?",
+            options: ["Incendios y daños sísmicos", "Falta de fondos municipales", "Un cambio de ubicación", "Una decisión del ayuntamiento"],
+            correct: 0,
+            explanation: "El antiguo templo sufrió incendios y daños sísmicos importantes, lo que impulsó cada vez un renovado esfuerzo comunitario para reconstruirlo."
+          },
+          {
+            type: "tf",
+            question: "Verdadero o falso: la Catedral actual, de concreto, se construyó completamente durante el siglo XIX.",
+            correct: false,
+            explanation: "Falso. La construcción del edificio actual de concreto comenzó a mediados del siglo XX, no en el siglo XIX."
+          }
+        ]
+      },
+      {
+        theme: "Arquitectura",
+        questions: [
+          {
+            type: "mc",
+            question: "¿Qué elemento arquitectónico permite el ingreso de iluminación natural hacia el altar principal?",
+            options: ["El campanario", "La cúpula", "La cripta", "La sacristía"],
+            correct: 1,
+            explanation: "La cúpula es uno de los elementos arquitectónicos más representativos de la Catedral y permite el ingreso de iluminación natural."
+          },
+          {
+            type: "tf",
+            question: "Verdadero o falso: los coloridos motivos artesanales presentes en la Catedral están asociados al estilo de La Palma, vinculado a Fernando Llort.",
+            correct: true,
+            explanation: "Verdadero. La Catedral ha albergado notables expresiones de arte popular salvadoreño, con motivos artesanales característicos de ese estilo."
+          }
+        ]
+      },
+      {
+        theme: "Elementos emblemáticos",
+        questions: [
+          {
+            type: "mc",
+            question: "¿Qué figura salvadoreña, obispo y mártir, descansa en la cripta de la Catedral?",
+            options: ["San Juan Pablo II", "Fernando Llort", "San Óscar Arnulfo Romero", "San Pedro Claver"],
+            correct: 2,
+            explanation: "San Óscar Arnulfo Romero, obispo y mártir, es venerado por peregrinos locales e internacionales en la cripta de la Catedral."
+          },
+          {
+            type: "tf",
+            question: "Verdadero o falso: el Divino Salvador del Mundo, presente en la Catedral, es el Santo Patrono de El Salvador.",
+            correct: true,
+            explanation: "Verdadero. La imagen del Divino Salvador del Mundo representa al Santo Patrono de la nación salvadoreña."
+          }
+        ]
+      },
+      {
+        theme: "Tradiciones",
+        questions: [
+          {
+            type: "mc",
+            question: "¿Qué Papa visitó la Catedral Metropolitana en dos ocasiones históricas?",
+            options: ["Pablo VI", "Benedicto XVI", "Francisco", "San Juan Pablo II"],
+            correct: 3,
+            explanation: "San Juan Pablo II visitó la Catedral en dos ocasiones históricas (1983 y 1996), congregando a cientos de miles de salvadoreños."
+          },
+          {
+            type: "tf",
+            question: "Verdadero o falso: la procesión de 'La Bajada' ocurre cada año durante las Fiestas Agostinas frente a la Catedral.",
+            correct: true,
+            explanation: "Verdadero. Cada año, la Catedral es el destino final de la célebre procesión de 'La Bajada' durante las Fiestas Patronales de agosto."
+          }
+        ]
+      },
+      {
+        theme: "Desafío Final",
+        questions: [
+          {
+            type: "photo",
+            question: "¿Qué elemento observas en esta fotografía tomada en la Catedral?",
+            image: "assets/images/museo/minijuego/pregunta-cupula.jpg",
+            imageAlt: "Fotografía real de la cúpula interior de la Catedral Metropolitana de San Salvador",
+            options: ["La cúpula", "El altar principal", "El campanario", "La cripta"],
+            correct: 0,
+            explanation: "Se trata de la cúpula, vista desde el interior de la nave: uno de los elementos más representativos del templo."
+          },
+          {
+            type: "mc",
+            question: "Para cerrar tu recorrido: ¿cuál es el nombre correcto del templo que has explorado?",
+            options: ["Basílica de Guadalupe", "Catedral de Santa Ana", "Catedral Metropolitana de San Salvador", "Iglesia El Rosario"],
+            correct: 2,
+            explanation: "¡Correcto! Has explorado la Catedral Metropolitana de San Salvador, sede principal del Arzobispado y corazón religioso de la capital."
+          }
+        ]
+      }
+    ];
+
+    // Aplana los 5 desafíos en una lista simple de 10 preguntas, conservando el tema al que pertenece cada una
+    const flatGameQuestions = gameChallenges.flatMap(challenge =>
+      challenge.questions.map(q => ({ ...q, theme: challenge.theme }))
+    );
+    const TOTAL_GAME_QUESTIONS = flatGameQuestions.length;
+
+    function startMinigameIntro() {
+      showScreen('game-intro-screen');
+    }
+
+    function startMinigame() {
+      currentGameChallenge = 0;
+      gameScore = 0;
+      gameCorrectCount = 0;
+      completedChallenges.clear();
+      answerLocked = false;
+
+      startGameTimer();
+      loadGameChallenge(0);
+      showScreen('game-screen');
+    }
+
+    // --- CRONÓMETRO SIMPLE (no afecta el puntaje, solo se muestra de forma informativa) ---
+    function startGameTimer() {
+      stopGameTimer();
+      gameStartTime = new Date();
+      updateGameTimerDisplay();
+      gameTimerInterval = setInterval(updateGameTimerDisplay, 1000);
+    }
+
+    function stopGameTimer() {
+      if (gameTimerInterval) {
+        clearInterval(gameTimerInterval);
+        gameTimerInterval = null;
+      }
+    }
+
+    function getElapsedSeconds() {
+      if (!gameStartTime) return 0;
+      return Math.floor((new Date() - gameStartTime) / 1000);
+    }
+
+    function formatTime(totalSeconds) {
+      const m = Math.floor(totalSeconds / 60).toString().padStart(2, '0');
+      const s = (totalSeconds % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateGameTimerDisplay() {
+      const el = document.getElementById('game-timer-display');
+      if (el) el.textContent = formatTime(getElapsedSeconds());
+    }
+
+    function updateGameHeader() {
+      document.getElementById('game-challenge-number').textContent = `Pregunta ${currentGameChallenge + 1} de ${TOTAL_GAME_QUESTIONS}`;
+      document.getElementById('game-challenge-title').textContent = flatGameQuestions[currentGameChallenge].theme;
+      document.getElementById('game-score-display').textContent = `⭐ ${gameScore}`;
+
+      const progressPercent = ((currentGameChallenge + 1) / TOTAL_GAME_QUESTIONS) * 100;
+      document.getElementById('game-progress-bar').style.width = `${progressPercent}%`;
+
+      const nextBtn = document.getElementById('game-next-btn');
+      nextBtn.disabled = true;
+      nextBtn.querySelector('span').textContent = 'Continuar';
+
+      const feedback = document.getElementById('game-feedback');
+      feedback.classList.add('hidden');
+    }
+
+    // Renderiza la pregunta actual (opción múltiple, verdadero/falso o con fotografía)
+    function loadGameChallenge(index) {
+      currentGameChallenge = index;
+      answerLocked = false;
+      updateGameHeader();
+
+      const q = flatGameQuestions[index];
+      const instruction = document.getElementById('game-instruction');
+      const stage = document.getElementById('game-stage');
+      const card = document.getElementById('game-card');
+
+      // Pequeña transición suave entre preguntas
+      card.classList.remove('fade-in');
+      void card.offsetWidth; // reinicia la animación
+      card.classList.add('fade-in');
+
+      instruction.textContent = q.question;
+
+      let optionsList;
+      if (q.type === 'tf') {
+        optionsList = ['Verdadero', 'Falso'];
+      } else {
+        optionsList = q.options;
+      }
+
+      const photoHtml = q.type === 'photo' ? `
+        <div class="w-full mb-4">
+          <img src="${q.image}" alt="${q.imageAlt}" class="w-full max-h-64 object-contain rounded-lg gold-border bg-black/40" onerror="handleImageError(this, '${q.imageAlt}')">
+        </div>
+      ` : '';
+
+      const buttonsHtml = optionsList.map((opt, i) => {
+        // Para verdadero/falso, la respuesta correcta es booleana; para el resto, es un índice
+        const isCorrectOption = q.type === 'tf' ? (i === 0) === q.correct : i === q.correct;
+        return `
+          <button onclick="answerGameQuestion(${isCorrectOption}, this)" class="w-full p-3 rounded-xl border border-gray-700 bg-cathedral-dark hover:border-gold-500 text-sm text-gray-200 transition-all min-h-[44px] text-left" aria-label="Opción: ${opt}">
+            ${opt}
+          </button>
+        `;
+      }).join('');
+
+      stage.innerHTML = `
+        <div class="w-full max-w-md py-2 space-y-3">
+          ${photoHtml}
+          <div class="space-y-2">${buttonsHtml}</div>
+        </div>
+      `;
+    }
+
+    // Procesa la respuesta seleccionada: bloquea, marca correcto/incorrecto y muestra explicación
+    function answerGameQuestion(isCorrect, btn) {
+      if (answerLocked) return;
+      answerLocked = true;
+
+      const buttons = btn.parentElement.querySelectorAll('button');
+      buttons.forEach(b => b.disabled = true);
+
+      if (isCorrect) {
+        btn.classList.add('border-green-500', 'bg-green-900/30');
+      } else {
+        btn.classList.add('border-red-500', 'bg-red-900/30');
+      }
+
+      // Suma de puntaje: solo una vez por pregunta, sin importar cuántas veces se reintente
+      if (!completedChallenges.has(currentGameChallenge)) {
+        completedChallenges.add(currentGameChallenge);
+        if (isCorrect) {
+          gameScore += 10;
+          gameCorrectCount += 1;
+          document.getElementById('game-score-display').textContent = `⭐ ${gameScore}`;
+        }
+      }
+
+      showGameFeedback(isCorrect);
+      document.getElementById('game-next-btn').disabled = false;
+    }
+
+    // Muestra ✔ Correcto / ✖ Incorrecto + explicación (siempre, sin avanzar automáticamente)
+    function showGameFeedback(isCorrect) {
+      const feedback = document.getElementById('game-feedback');
+      const resultEl = document.getElementById('game-feedback-result');
+      const explanationEl = document.getElementById('game-feedback-explanation');
+      const q = flatGameQuestions[currentGameChallenge];
+
+      feedback.classList.remove('hidden', 'bg-green-900/40', 'text-green-300', 'border-green-500/40', 'bg-amber-900/40', 'text-amber-300', 'border-amber-500/40');
+      feedback.classList.add('border');
+
+      if (isCorrect) {
+        feedback.classList.add('bg-green-900/40', 'text-green-300', 'border-green-500/40');
+        resultEl.textContent = '✔ Correcto';
+      } else {
+        feedback.classList.add('bg-amber-900/40', 'text-amber-300', 'border-amber-500/40');
+        resultEl.textContent = '✖ Incorrecto';
+      }
+      explanationEl.textContent = q.explanation;
+      feedback.setAttribute('aria-live', 'polite');
+    }
+
+    function nextGameChallenge() {
+      if (currentGameChallenge < TOTAL_GAME_QUESTIONS - 1) {
+        loadGameChallenge(currentGameChallenge + 1);
+      } else {
+        finishMinigame();
+      }
+    }
+
+    function confirmExitGame() {
+      if (confirm("¿Deseas salir del desafío? Tu progreso actual se perderá.")) {
+        goToExperienceMenu();
+      }
+    }
+
+    // ===============================
+    // RESULTADO FINAL DEL DESAFÍO DEL EXPLORADOR
+    // ===============================
+    function finishMinigame() {
+      stopGameTimer();
+      const elapsed = getElapsedSeconds();
+      const percentage = Math.round((gameCorrectCount / TOTAL_GAME_QUESTIONS) * 100);
+
+      document.getElementById('final-score').textContent = gameCorrectCount;
+      document.getElementById('final-challenges').textContent = `/ ${TOTAL_GAME_QUESTIONS} preguntas`;
+      document.getElementById('final-percentage').textContent = `${percentage}%`;
+      document.getElementById('final-time').textContent = formatTime(elapsed);
+
+      // Insignias según el porcentaje obtenido, cada una con un mensaje motivador
+      let badgeText = "📖 Sigue Explorando";
+      let badgeMessage = "Cada visita es una oportunidad para aprender un poco más sobre la Catedral. ¡Vuelve a intentarlo!";
+      let titleText = "¡Desafío completado!";
+
+      if (percentage === 100) {
+        badgeText = "🏆 Maestro de la Catedral";
+        badgeMessage = "Conoces a la perfección la historia, el arte y la tradición de la Catedral Metropolitana.";
+        titleText = "¡Felicidades!";
+      } else if (percentage >= 80) {
+        badgeText = "🥇 Explorador de la Catedral";
+        badgeMessage = "Tienes un excelente conocimiento del recorrido. ¡Muy buen trabajo!";
+        titleText = "¡Excelente trabajo!";
+      } else if (percentage >= 60) {
+        badgeText = "🥈 Visitante Destacado";
+        badgeMessage = "Has aprendido bastante sobre la Catedral. Un poco más de repaso y serás un experto.";
+        titleText = "¡Bien hecho!";
+      }
+
+      document.getElementById('result-badge').textContent = badgeText;
+      document.getElementById('result-badge-message').textContent = badgeMessage;
+      document.getElementById('result-title').textContent = titleText;
+
+      showScreen('game-results-screen');
+    }
+
+
+    // ===============================
+    // MANEJO SEGURO DE IMÁGENES
+    // ===============================
+
+    /**
+     * Muestra un contenedor elegante e indica la ruta esperada cuando la imagen no está disponible.
+     */
+    function handleImageError(imgElement, label = 'Imagen') {
+      const parent = imgElement.parentElement;
+      if (!parent) return;
+
+      const srcPath =
+        imgElement.getAttribute('src') || 'assets/images/museo/...';
+
+      // Evitar agregar más de un aviso de error en el mismo contenedor
+      const existingFallback = parent.querySelector('.image-error-fallback');
+
+      if (existingFallback) {
+        existingFallback.remove();
+      }
+
+      const fallback = document.createElement('div');
+
+      fallback.className =
+        'image-error-fallback absolute inset-0 img-fallback-container rounded-lg p-2 z-10';
+
+      fallback.innerHTML = `
+        <i class="fa-solid fa-image text-2xl text-gold-500/60 mb-1"></i>
+        <span class="text-xs font-semibold text-gray-300">
+          Fotografía pendiente
+        </span>
+        <span class="text-[10px] text-gold-400/80 mt-1 break-all">
+          ${srcPath}
+        </span>
+      `;
+
+      imgElement.classList.add('hidden');
+      parent.appendChild(fallback);
+    }
+
+    // Inicialización de la aplicación
+    window.addEventListener('DOMContentLoaded', () => {
+      showScreen('welcome-screen');
+    });
+  </script>
+</body>
+</html>
